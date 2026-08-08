@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Panel - KAZER GMG ADDON</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#fff;background:#070a12}.login,.app{min-height:100vh}.login{display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 0 0,#e60018,transparent 35%),radial-gradient(circle at 100% 100%,#005eff,transparent 35%),#070a12}.panel{width:min(430px,100%);background:#0d1322ef;border:1px solid #ffffff18;border-radius:22px;padding:25px;box-shadow:0 20px 50px #0007}.logo{width:70px;height:70px;display:grid;place-items:center;margin:auto;border-radius:19px;background:linear-gradient(135deg,#ff0018,#005eff);font-weight:800;font-size:23px}.panel h1{text-align:center;font-size:23px}.muted{color:#93a1b5}.input{width:100%;padding:13px;margin:7px 0 13px;border-radius:10px;border:1px solid #ffffff18;background:#080d19;color:#fff;outline:0}.btn{width:100%;padding:13px;border:0;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#ff0018,#005eff)}.msg{margin-top:12px;color:#ff8d98;font-size:13px}.app{display:none}.top{padding:18px 24px;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;align-items:center;background:#0b1020}.top button{background:#182238;color:#fff;border:0;padding:9px 12px;border-radius:9px}.main{max-width:1100px;margin:auto;padding:22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat,.box{background:#0d1322;border:1px solid #ffffff12;border-radius:15px;padding:17px}.stat b{font-size:25px}.form{margin-top:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.input{margin:0}.uploadbox{border:1px dashed #ffffff2b;border-radius:12px;padding:14px;background:#080d19}.progress{height:9px;background:#182238;border-radius:99px;overflow:hidden;margin-top:10px}.progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff0018,#005eff)}.table{margin-top:20px;overflow:auto}.row{min-width:760px;display:grid;grid-template-columns:70px 1.5fr 1fr 90px 120px;gap:10px;padding:11px;border-bottom:1px solid #ffffff10;align-items:center}.row img{width:60px;height:42px;object-fit:cover;border-radius:7px}.actions{display:flex;gap:5px}.small{padding:7px 9px;border:0;border-radius:7px;color:#fff;cursor:pointer}.del{background:#b91c1c}.edit{background:#1d4ed8}.hint{font-size:11px;color:#8190a7;margin-top:6px}@media(max-width:700px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<section id="login" class="login"><div class="panel"><div class="logo">KG</div><h1>OWNER PANEL</h1><p class="muted" style="text-align:center">KAZER GMG ADDON</p><label>Email</label><input id="email" class="input" type="email" autocomplete="username"><label>Password</label><input id="password" class="input" type="password" autocomplete="current-password"><button id="loginBtn" class="btn">LOGIN</button><div id="loginMsg" class="msg"></div></div></section>
+
+<section id="app" class="app">
+<header class="top"><b>👑 KAZER GMG OWNER</b><button id="logout">Logout</button></header>
+<main class="main">
+<div class="stats">
+<div class="stat"><span class="muted">Total File</span><br><b id="total">0</b></div>
+<div class="stat"><span class="muted">Published</span><br><b id="publishedCount">0</b></div>
+<div class="stat"><span class="muted">Status</span><br><b>ONLINE</b></div>
+</div>
+
+<div class="box form">
+<h2 id="formTitle">Tambah File</h2>
+<form id="fileForm">
+<input id="docId" type="hidden">
+<div class="grid">
+<div><label>Nama</label><input id="name" class="input" required></div>
+<div><label>Kategori</label><select id="category" class="input"><option>Add-On</option><option>Texture Pack</option><option>World</option><option>Skin</option><option>Map</option><option>Lainnya</option></select></div>
+<div><label>Versi Minecraft</label><input id="version" class="input" placeholder="1.21+"></div>
+<div><label>Ukuran</label><input id="size" class="input" placeholder="25 MB"></div>
+<div><label>Format</label><input id="format" class="input" placeholder=".mcaddon"></div>
+
+<div class="full uploadbox">
+<label>🖼️ Upload Thumbnail</label>
+<input id="thumbnailFile" type="file" accept="image/*" class="input">
+<input id="thumbnail" type="hidden">
+<div class="hint">Gambar akan diupload ke Firebase Storage.</div>
+<div class="progress"><i id="thumbProgress"></i></div>
+</div>
+
+<div class="full uploadbox">
+<label>📦 Upload File Add-On / Texture / World / Skin</label>
+<input id="addonFile" type="file" class="input" accept=".mcaddon,.mcpack,.mcworld,.zip,.mcskin,.png,.jpg,.jpeg">
+<input id="downloadUrl" type="hidden">
+<div class="hint">Format umum: .mcaddon, .mcpack, .mcworld, .zip. Link download dibuat otomatis setelah upload.</div>
+<div class="progress"><i id="fileProgress"></i></div>
+</div>
+
+<div class="full"><label>Deskripsi</label><textarea id="description" class="input" rows="5"></textarea></div>
+<div><label><input id="published" type="checkbox" checked> Tampilkan di website</label></div>
+</div>
+
+<div style="display:flex;gap:8px;margin-top:15px">
+<button id="saveBtn" class="btn" type="submit">SIMPAN FILE</button>
+<button class="btn" type="button" id="cancel" style="background:#182238">BATAL</button>
+</div>
+<div id="saveMsg" class="msg"></div>
+</form>
+</div>
+
+<div class="box" style="margin-top:18px"><h2>Daftar File</h2><div id="table" class="table"></div></div>
+</main>
+</section>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,addDoc,doc,setDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+import {firebaseConfig} from "./firebase-config.js";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app), storage=getStorage(app);
+const $=id=>document.getElementById(id);
+let files=[];
+
+function esc(v=""){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+
+$("loginBtn").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);$("loginMsg").textContent=""}
+  catch(e){$("loginMsg").textContent="Login gagal. Periksa email/password."}
+};
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,u=>{
+  if(u){$("login").style.display="none";$("app").style.display="block";load()}
+  else{$("login").style.display="grid";$("app").style.display="none"}
+});
+
+async function load(){
+  const s=await getDocs(collection(db,"files"));
+  files=s.docs.map(d=>({id:d.id,...d.data()}));
+  $("total").textContent=files.length;
+  $("publishedCount").textContent=files.filter(x=>x.published).length;
+  $("table").innerHTML=files.map(x=>`
+  <div class="row">
+    <img src="${esc(x.thumbnail||"https://placehold.co/200x120/111827/fff?text=FILE")}">
+    <div><b>${esc(x.name)}</b><br><span class="muted">${esc(x.category||"")}</span></div>
+    <div>${esc(x.version||"-")}</div>
+    <div>${x.published?"ON":"OFF"}</div>
+    <div class="actions"><button class="small edit" data-edit="${x.id}">EDIT</button><button class="small del" data-del="${x.id}">HAPUS</button></div>
+  </div>`).join("");
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeFile(b.dataset.del));
+}
+
+function edit(id){
+  const x=files.find(a=>a.id===id); if(!x)return;
+  $("docId").value=id;$("name").value=x.name||"";$("category").value=x.category||"Lainnya";
+  $("version").value=x.version||"";$("size").value=x.size||"";$("format").value=x.format||"";
+  $("thumbnail").value=x.thumbnail||"";$("downloadUrl").value=x.downloadUrl||"";
+  $("description").value=x.description||"";$("published").checked=x.published!==false;
+  $("formTitle").textContent="Edit File";window.scrollTo(0,0);
+}
+
+async function removeFile(id){
+  if(!confirm("Hapus file ini dari database?"))return;
+  const x=files.find(a=>a.id===id);
+  await deleteDoc(doc(db,"files",id));
+  // Hapus object Storage jika path-nya tersimpan di dokumen.
+  if(x?.storagePath){try{await deleteObject(ref(storage,x.storagePath))}catch(e){}}
+  await load();
+}
+
+function uploadFile(file,path,bar){
+  return new Promise((resolve,reject)=>{
+    const task=uploadBytesResumable(ref(storage,path),file);
+    task.on("state_changed",
+      s=>{bar.style.width=(s.bytesTransferred/s.totalBytes*100)+"%"},
+      reject,
+      async()=>resolve(await getDownloadURL(task.snapshot.ref))
+    );
+  });
+}
+
+$("fileForm").onsubmit=async e=>{
+  e.preventDefault();
+  const user=auth.currentUser;
+  if(!user)return;
+
+  $("saveBtn").disabled=true;
+  $("saveMsg").textContent="Memproses upload...";
+  try{
+    const id=$("docId").value || crypto.randomUUID();
+    let thumbUrl=$("thumbnail").value;
+    let downloadUrl=$("downloadUrl").value;
+    let thumbPath="";
+    let filePath="";
+
+    const thumb=$("thumbnailFile").files[0];
+    if(thumb){
+      thumbPath=`uploads/${user.uid}/thumbnails/${id}-${Date.now()}-${thumb.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+      thumbUrl=await uploadFile(thumb,thumbPath,$("thumbProgress"));
+    }
+
+    const addon=$("addonFile").files[0];
+    if(addon){
+      filePath=`uploads/${user.uid}/files/${id}-${Date.now()}-${addon.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+      downloadUrl=await uploadFile(addon,filePath,$("fileProgress"));
+    }
+
+    const data={
+      name:$("name").value.trim(),
+      category:$("category").value,
+      version:$("version").value.trim(),
+      size:$("size").value.trim() || (addon ? (addon.size/1024/1024).toFixed(2)+" MB" : ""),
+      format:$("format").value.trim() || (addon ? "."+addon.name.split(".").pop() : ""),
+      thumbnail:thumbUrl,
+      downloadUrl,
+      description:$("description").value.trim(),
+      published:$("published").checked,
+      updatedAt:serverTimestamp()
+    };
+
+    if(thumbPath)data.thumbnailPath=thumbPath;
+    if(filePath)data.storagePath=filePath;
+
+    if($("docId").value) await setDoc(doc(db,"files",id),data,{merge:true});
+    else await setDoc(doc(db,"files",id),{...data,createdAt:serverTimestamp()});
+
+    alert("File berhasil diupload dan disimpan.");
+    $("fileForm").reset();$("docId").value="";$("thumbnail").value="";$("downloadUrl").value="";
+    $("published").checked=true;$("formTitle").textContent="Tambah File";
+    $("thumbProgress").style.width="0";$("fileProgress").style.width="0";$("saveMsg").textContent="";
+    await load();
+  }catch(err){
+    console.error(err);
+    $("saveMsg").textContent="Upload gagal: "+(err.message||err);
+  }finally{$("saveBtn").disabled=false}
+};
+
+$("cancel").onclick=()=>{
+  $("fileForm").reset();$("docId").value="";$("thumbnail").value="";$("downloadUrl").value="";
+  $("published").checked=true;$("formTitle").textContent="Tambah File";
+  $("thumbProgress").style.width="0";$("fileProgress").style.width="0";$("saveMsg").textContent="";
+};
+</script>
+</body>
+</html>

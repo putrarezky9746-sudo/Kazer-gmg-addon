@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "GANTI_OWNER_UID";
+    }
+
+    match /uploads/{uid}/{allPaths=**} {
+      // Public visitors can download files through Firebase download URLs.
+      allow read: if true;
+      // Only the authenticated owner can upload/replace/delete objects.
+      allow write: if isOwner();
+    }
+  }
+}

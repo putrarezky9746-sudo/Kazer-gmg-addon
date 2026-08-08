@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAZER GMG ADDON</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#fff;background:radial-gradient(circle at 0 0,#e60018,transparent 30%),radial-gradient(circle at 100% 100%,#005eff,transparent 30%),#070a12}a{text-decoration:none;color:inherit}.wrap{max-width:1000px;margin:auto;padding:22px 14px}.hero,.card,.detail{background:rgba(10,15,30,.9);border:1px solid #ffffff18;border-radius:22px;box-shadow:0 10px 35px #0005}.hero{padding:35px;text-align:center;margin-bottom:20px}.logo{width:76px;height:76px;margin:auto;display:grid;place-items:center;border-radius:20px;background:linear-gradient(135deg,#ff0018,#005eff);font-weight:800;font-size:25px}.hero h1{margin:15px 0 6px}.muted{color:#9aa8bd}.search{width:100%;padding:15px 18px;border-radius:13px;background:#0b1020;border:1px solid #ffffff18;color:#fff;outline:0;margin-bottom:22px}.section{margin:25px 0}.section h2{font-size:20px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{overflow:hidden}.thumb{width:100%;height:180px;object-fit:cover;display:block}.content{padding:16px}.content h3{margin:0 0 7px}.tags{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.tag{font-size:11px;padding:5px 8px;border-radius:7px;background:#005eff22;border:1px solid #005eff44;color:#bcd6ff}.actions{display:flex;gap:8px;margin-top:14px}.btn{flex:1;padding:11px;border-radius:10px;text-align:center;font-weight:700;font-size:12px}.detailbtn{background:#172238}.download{background:linear-gradient(135deg,#ff0018,#005eff)}.detail{padding:18px}.detail img{width:100%;max-height:430px;object-fit:cover;border-radius:16px}.detail h1{font-size:28px}.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.box{background:#10182a;padding:13px;border-radius:12px}.box small{display:block;color:#8190a7;margin-bottom:5px}.hidden{display:none}footer{text-align:center;color:#8190a7;padding:30px;font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:27px}.thumb{height:190px}.info{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><div class="logo">KG</div><h1>KAZER GMG ADDON</h1><p class="muted">Add-On • Texture • World • Skin • Maps</p></header>
+<input id="search" class="search" placeholder="🔎 Cari file..." />
+<div id="home"></div>
+<div id="detail" class="detail hidden"></div>
+<footer>© 2026 KAZER GMG ADDON</footer>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const app=initializeApp(firebaseConfig), db=getFirestore(app);
+const home=document.querySelector("#home"), detail=document.querySelector("#detail"), search=document.querySelector("#search");
+let all=[];
+function esc(v=""){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function card(x){return `<article class="card"><img class="thumb" src="${esc(x.thumbnail||'https://placehold.co/800x500/111827/ffffff?text=KAZER+GMG')}" alt=""><div class="content"><h3>${esc(x.name)}</h3><p class="muted">${esc(x.category||"Lainnya")}</p><div class="tags"><span class="tag">${esc(x.version||"-")}</span><span class="tag">${esc(x.size||"-")}</span></div><div class="actions"><button class="btn detailbtn" data-detail="${esc(x.id)}">DETAIL</button><a class="btn download" href="${esc(x.downloadUrl||"#")}" target="_blank" rel="noopener">DOWNLOAD</a></div></div></article>`}
+function render(list){home.innerHTML=list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<p class="muted">Belum ada file.</p>`;home.querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>showDetail(b.dataset.detail))}
+async function load(){const q=query(collection(db,"files"),where("published","==",true));const s=await getDocs(q);all=s.docs.map(d=>({id:d.id,...d.data()}));render(all)}
+async function showDetail(id){const x=all.find(a=>a.id===id);if(!x)return;home.classList.add("hidden");detail.classList.remove("hidden");detail.innerHTML=`<button class="btn detailbtn" id="back">← Kembali</button><img src="${esc(x.thumbnail||"")}" alt=""><h1>${esc(x.name)}</h1><p class="muted">${esc(x.category||"Lainnya")}</p><p>${esc(x.description||"Tidak ada deskripsi.")}</p><div class="info"><div class="box"><small>Versi</small><b>${esc(x.version||"-")}</b></div><div class="box"><small>Ukuran</small><b>${esc(x.size||"-")}</b></div><div class="box"><small>Format</small><b>${esc(x.format||"-")}</b></div></div><div class="actions"><a class="btn download" href="${esc(x.downloadUrl||"#")}" target="_blank" rel="noopener">⬇ DOWNLOAD</a></div>`;document.querySelector("#back").onclick=()=>{detail.classList.add("hidden");home.classList.remove("hidden");window.scrollTo(0,0)};window.scrollTo(0,0)}
+search.oninput=()=>{const q=search.value.toLowerCase();render(all.filter(x=>(x.name+" "+x.category+" "+x.description).toLowerCase().includes(q)))};load().catch(e=>{home.innerHTML="<p>Gagal memuat data. Periksa Firebase Config dan Rules.</p>";console.error(e)});
+</script>
+</body>
+</html>
